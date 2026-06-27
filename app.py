@@ -20,6 +20,13 @@ from dashboard.statistics_panel import (
     StatisticsPanel
 )
 
+from dashboard.chaos_panel import ChaosPanel
+
+from dashboard.comparison_panel import (
+    ComparisonPanel
+)
+
+
 def load_backend():
 
     loader = ConfigLoader(
@@ -52,11 +59,35 @@ def main():
         "Interactive Visualization Plugin"
     )
 
+    if "graph" not in st.session_state:
+        st.session_state.graph = None
+
+    if "path" not in st.session_state:
+        st.session_state.path = None
+
+    if "latency" not in st.session_state:
+        st.session_state.latency = None
+
+    if "failed_nodes" not in st.session_state:
+        st.session_state.failed_nodes = []
+
+    if "original_path" not in st.session_state:
+        st.session_state.original_path = None
+
+    if "original_latency" not in st.session_state:
+        st.session_state.original_latency = None
+
     # ---------------------------------------
     # Load Backend
     # ---------------------------------------
 
     universe, graph = load_backend()
+
+    if "original_graph" not in st.session_state:
+        st.session_state.original_graph = graph
+
+    if st.session_state.graph is None:
+        st.session_state.graph = st.session_state.original_graph.copy()
 
     st.success(
         "Backend Loaded Successfully"
@@ -82,15 +113,29 @@ def main():
     path = None
     latency = None
 
+    failed_nodes = []
+    failed_graph = graph
+
     if find_route:
+
+        st.session_state.graph = (
+            st.session_state.original_graph.copy()
+        )
+
+        st.session_state.failed_nodes = []
 
         path, latency = (
             RoutingService.find_lowest_latency_path(
-                graph,
+                st.session_state.graph,
                 origin,
                 destination
             )
         )
+
+        st.session_state.path = path
+        st.session_state.latency = latency
+        st.session_state.original_path = path.copy()
+        st.session_state.original_latency = latency
 
     # ---------------------------------------
     # Dashboard Metrics
@@ -102,14 +147,14 @@ def main():
 
         st.metric(
             "Planets",
-            graph.number_of_nodes()
+            st.session_state.graph.number_of_nodes()
         )
 
     with col2:
 
         st.metric(
             "Communication Links",
-            graph.number_of_edges()
+            st.session_state.graph.number_of_edges()
         )
 
     with col3:
@@ -127,8 +172,9 @@ def main():
         st.subheader("Universe Network")
 
         figure = PlotlyGraph.create(
-            graph,
-            active_path=path
+            st.session_state.graph,
+            active_path=st.session_state.path,
+            failed_nodes=st.session_state.failed_nodes
         )
 
         st.plotly_chart(
@@ -138,34 +184,90 @@ def main():
 
     with right:
 
-        if path:
+        if st.session_state.path:
 
             RoutePanel.show(
-                path,
-                latency
+                st.session_state.path,
+                st.session_state.latency
             )
 
             PacketPanel.show(
                 origin,
                 destination,
                 message,
-                path,
-                latency
+                st.session_state.path,
+                st.session_state.latency
             )
+
+            failed_node, simulate = (
+                ChaosPanel.show(st.session_state.path)
+            )
+
+            if simulate:
+            
+                failed_graph = RoutingService.disable_node(
+                    st.session_state.graph,
+                    failed_node
+                )
+
+                new_path, new_latency = (
+                    RoutingService.reroute_after_failure(
+                        failed_graph,
+                        origin,
+                        destination
+                    )
+                )
+
+                if new_path:
+                    st.session_state.graph = failed_graph
+                    st.session_state.path = new_path
+                    st.session_state.latency = new_latency
+                    st.session_state.failed_nodes = [failed_node]
+
+                    st.rerun()
 
             TransmissionPanel.show(
                 origin,
                 destination,
                 message,
-                path,
+                st.session_state.path,
                 universe,
-                graph
+                st.session_state.graph
             )
 
+            if (st.session_state.original_path and st.session_state.failed_nodes):
+
+                ComparisonPanel.show(
+                    st.session_state.original_path,
+                    st.session_state.original_latency,
+                    st.session_state.path,
+                    st.session_state.latency,
+                    st.session_state.failed_nodes[0],
+                    st.session_state.original_graph,
+                    st.session_state.graph
+                )
+
+                if st.button(
+                    "Reset Simulation",
+                    use_container_width=True
+                ):
+
+                    st.session_state.graph = (
+                        st.session_state.original_graph.copy()
+                    )
+
+                    st.session_state.path = None
+                    st.session_state.latency = None
+                    st.session_state.original_path = None
+                    st.session_state.original_latency = None
+                    st.session_state.failed_nodes = []
+
+                    st.rerun()
+
             StatisticsPanel.show(
-                graph,
-                path,
-                latency
+                st.session_state.graph,
+                st.session_state.path,
+                st.session_state.latency
             )
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@ class TransmissionPanel:
         graph
     ):
 
-        st.subheader("📡 Packet Transmission")
+        st.subheader("Packet Transmission")
 
         if st.button(
             "Transmit Packet",
