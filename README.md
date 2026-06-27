@@ -133,14 +133,17 @@ Boreas → Elysium → Caelum
 
 ---
 
-## ✅ Interactive CLI
+## ✅ Interactive Web Dashboard
 
-Users can dynamically select:
+Users can dynamically interact with:
 
-* Source planet
-* Destination planet
-* Message payload
-* Failed node for chaos testing
+* Source and destination planet selection
+* Message payload input
+* Network visualization with graph display
+* Real-time transmission tracking
+* Chaos testing and failure simulation
+* Statistics and route comparison
+* Event logging and monitoring
 
 No hardcoded routes are used.
 
@@ -149,7 +152,7 @@ No hardcoded routes are used.
 # 🏗️ Project Structure
 
 ```text
-relic-ring-protocol/
+launch-26-phase-1/
 │
 ├── config/
 │   └── universe-config.json
@@ -177,8 +180,31 @@ relic-ring-protocol/
 │   ├── packet_animation.py
 │   └── universe_visualizer.py
 │
+├── dashboard/
+│   ├── __init__.py
+│   ├── chaos_panel.py
+│   ├── comparison_panel.py
+│   ├── config.py
+│   ├── controls.py
+│   ├── event_log.py
+│   ├── graph_converter.py
+│   ├── graph_plotly.py
+│   ├── layout.py
+│   ├── packet_panel.py
+│   ├── route_panel.py
+│   ├── statistics_panel.py
+│   ├── transmission_adapter.py
+│   └── transmission_panel.py
+│
+├── output/
+│
 ├── main.py
+├── app.py
+├── Dockerfile
+├── docker-compose.yml
 ├── environment.yml
+├── requirements.txt
+├── .gitignore
 └── README.md
 ```
 
@@ -190,7 +216,7 @@ relic-ring-protocol/
 
 ```bash
 git clone <repository-url>
-cd relic-ring-protocol
+cd launch-26-phase-1
 ```
 
 ---
@@ -213,15 +239,33 @@ conda activate relic-ring
 
 # ▶️ Running the Project
 
+## Option 1: CLI Interface
+
 Execute:
 
 ```bash
 python main.py
 ```
 
+## Option 2: Web Dashboard
+
+Execute:
+
+```bash
+python app.py
+```
+
+Then open your browser to `http://localhost:8050`
+
+## Option 3: Docker
+
+```bash
+docker-compose up
+```
+
 ---
 
-# 🖥️ Example Execution
+# 🖥️ Example Execution (CLI)
 
 ```text
 Available Planets
@@ -355,9 +399,12 @@ Includes:
 * Python 3.12
 * NetworkX
 * Matplotlib
+* Plotly
 * Pydantic
 * NumPy
+* Dash
 * Conda
+* Docker
 
 ---
 
@@ -374,6 +421,7 @@ Includes:
 | Dynamic rerouting        | ✅      |
 | Chaos testing            | ✅      |
 | Visualization            | ✅      |
+| Web Dashboard            | ✅      |
 
 ---
 
