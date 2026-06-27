@@ -1,10 +1,16 @@
 from services.config_loader import ConfigLoader
+from services.routing_service import RoutingService
 from services.tower_service import TowerService
 from services.graph_service import GraphService
 from visualization.universe_visualizer import UniverseVisualizer
 from services.codex_service import CodexService
 from services.latency_service import LatencyService
 from services.tower_routing_service import TowerRoutingService
+from models.packet import Packet
+from simulator.transmission_simulator import (
+    TransmissionSimulator
+)
+from visualization.packet_animation import PacketAnimation
 
 
 def main():
@@ -163,6 +169,137 @@ def main():
 
     print("\nHop Record")
     print(hop_record)
+
+
+    print("\n===== SHORTEST PATH ROUTING TEST =====")
+
+    origin = "Aegis"
+    destination = "Caelum"
+    
+    path, total_latency = (
+        RoutingService.find_lowest_latency_path(
+            graph,
+            origin,
+            destination
+        )
+    )
+    
+    print("\nBest Route:")
+    
+    print(" -> ".join(path))
+    
+    print(
+        f"\nTotal Route Latency: "
+        f"{total_latency:.6f} s"
+    )
+    
+    RoutingService.print_route_details(
+        graph,
+        path
+    )
+
+    UniverseVisualizer.draw_universe(
+    graph,
+    active_path=path,
+    title="Lowest Latency Route"
+    )
+
+    print("\n===== PACKET SIMULATION TEST =====")
+
+    origin = "Aegis"
+    destination = "Caelum"
+
+    path, total_latency = (
+        RoutingService.find_lowest_latency_path(
+            graph,
+            origin,
+            destination
+        )
+    )
+
+    packet = Packet(
+        origin_id=origin,
+        destination_id=destination,
+        current_id=origin,
+        payload="Hello World"
+    )
+
+    TransmissionSimulator.transmit(
+        packet=packet,
+        path=path,
+        universe=universe,
+        graph=graph
+    )
+
+    PacketAnimation.animate(path)
+
+    print("\n===== CHAOS TEST =====")
+
+    origin = "Aegis"
+    destination = "Caelum"
+
+    print("\nOriginal Route")
+
+    path, latency = (
+        RoutingService.find_lowest_latency_path(
+            graph,
+            origin,
+            destination
+        )
+    )
+
+    print(" -> ".join(path))
+
+    print(
+        f"Latency : {latency:.6f} s"
+    )
+
+    # Simulate node failure
+
+    failed_node = "Dawn"
+
+    failed_graph = (
+        RoutingService.disable_node(
+            graph,
+            failed_node
+        )
+    )
+
+    print(
+        f"\nRecomputing route after "
+        f"{failed_node} failure..."
+    )
+
+    new_path, new_latency = (
+        RoutingService.reroute_after_failure(
+            failed_graph,
+            origin,
+            destination
+        )
+    )
+
+    if new_path:
+
+        print("\nNew Route")
+
+        print(" -> ".join(new_path))
+
+        print(
+            f"Latency : "
+            f"{new_latency:.6f} s"
+        )
+
+        RoutingService.print_route_details(
+            failed_graph,
+            new_path
+        )
+
+        UniverseVisualizer.draw_universe(
+            failed_graph,
+            active_path=new_path,
+            failed_nodes=["Dawn"],
+            title="Network After Dawn Failure"
+)
 
 
 if __name__ == "__main__":

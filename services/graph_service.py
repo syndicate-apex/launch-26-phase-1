@@ -4,6 +4,8 @@ import networkx as nx
 from models.universe import Universe
 from models.planet import Planet
 
+from services.latency_service import LatencyService
+from services.tower_routing_service import TowerRoutingService
 
 class GraphService:
 
@@ -65,10 +67,35 @@ class GraphService:
 
                 if distance <= metadata.max_void_hop_distance_km:
 
+                    # Find best tower pair
+                    source_tower, destination_tower = (
+                        TowerRoutingService.find_closest_tower_pair(
+                            source,
+                            destination
+                        )
+                    )
+                    
+                    # Calculate hop latency
+                    latency = (
+                        LatencyService.calculate_total_hop_latency(
+                            source=source,
+                            destination=destination,
+                            source_exit_tower=source_tower.index,
+                            destination_entry_tower=destination_tower.index,
+                            metadata=metadata
+                        )
+                    )
+                    
                     graph.add_edge(
                         source.id,
                         destination.id,
-                        distance_km=distance
+                    
+                        distance_km=distance,
+                    
+                        latency_seconds=latency["total"],
+                    
+                        sender_tower=source_tower.index,
+                        receiver_tower=destination_tower.index
                     )
-
+                    
         return graph
