@@ -92,9 +92,6 @@ def main():
         "Backend Loaded Successfully"
     )
 
-    # ---------------------------------------
-    # Sidebar Controls
-    # ---------------------------------------
 
     (
         origin,
@@ -122,6 +119,9 @@ def main():
         )
 
         st.session_state.failed_nodes = []
+
+        st.session_state.original_path = None
+        st.session_state.original_latency = None
 
         path, latency = (
             RoutingService.find_lowest_latency_path(
@@ -156,12 +156,12 @@ def main():
             st.session_state.graph.number_of_edges()
         )
 
-    with col3:
+    # with col3:
 
-        st.metric(
-            "Packets",
-            "0"
-        )
+    #     st.metric(
+    #         "Packets",
+    #         "0"
+    #     )
 
     st.divider()
 
@@ -198,12 +198,27 @@ def main():
                 st.session_state.latency
             )
 
+            StatisticsPanel.show(
+                st.session_state.graph,
+                st.session_state.path,
+                st.session_state.latency
+            )
+
+            TransmissionPanel.show(
+                origin,
+                destination,
+                message,
+                st.session_state.path,
+                universe,
+                st.session_state.graph
+            )
+
             failed_node, simulate = (
                 ChaosPanel.show(st.session_state.path)
             )
 
             if simulate:
-            
+
                 failed_graph = RoutingService.disable_node(
                     st.session_state.graph,
                     failed_node
@@ -218,6 +233,7 @@ def main():
                 )
 
                 if new_path:
+
                     st.session_state.graph = failed_graph
                     st.session_state.path = new_path
                     st.session_state.latency = new_latency
@@ -225,16 +241,10 @@ def main():
 
                     st.rerun()
 
-            TransmissionPanel.show(
-                origin,
-                destination,
-                message,
-                st.session_state.path,
-                universe,
-                st.session_state.graph
-            )
-
-            if (st.session_state.original_path and st.session_state.failed_nodes):
+            if (
+                st.session_state.original_path
+                and st.session_state.failed_nodes
+            ):
 
                 ComparisonPanel.show(
                     st.session_state.original_path,
@@ -263,11 +273,6 @@ def main():
 
                     st.rerun()
 
-            StatisticsPanel.show(
-                st.session_state.graph,
-                st.session_state.path,
-                st.session_state.latency
-            )
 
 if __name__ == "__main__":
     main()

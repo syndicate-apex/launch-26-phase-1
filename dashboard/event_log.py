@@ -8,7 +8,7 @@ class EventLog:
     @staticmethod
     def show(packet, path):
 
-        st.subheader("📜 Event Log")
+        st.subheader("Event Log")
 
         events = []
 
