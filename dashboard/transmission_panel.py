@@ -5,6 +5,8 @@ from simulator.transmission_simulator import (
     TransmissionSimulator
 )
 
+from dashboard.event_log import EventLog
+
 
 class TransmissionPanel:
 
@@ -18,13 +20,14 @@ class TransmissionPanel:
         graph
     ):
 
-        st.subheader("📡 Packet Transmission")
+        st.subheader("Packet Transmission")
 
         if st.button(
-            "🚀 Transmit Packet",
+            "Transmit Packet",
             use_container_width=True
         ):
 
+            # Create packet
             packet = Packet(
                 origin_id=origin,
                 destination_id=destination,
@@ -32,6 +35,7 @@ class TransmissionPanel:
                 payload=message
             )
 
+            # Run existing transmission simulator
             TransmissionSimulator.transmit(
                 packet=packet,
                 path=path,
@@ -41,9 +45,17 @@ class TransmissionPanel:
 
             st.success("Transmission Completed")
 
+            # ----------------------------------
+            # Final Packet
+            # ----------------------------------
+
             st.subheader("Final Packet")
 
             st.json(packet.__dict__)
+
+            # ----------------------------------
+            # Hop Log
+            # ----------------------------------
 
             st.subheader("Hop Log")
 
@@ -62,3 +74,12 @@ class TransmissionPanel:
 **Receiver Tower:** T{hop['receiver_tower']}
 """
                 )
+
+            # ----------------------------------
+            # Event Log
+            # ----------------------------------
+
+            EventLog.show(
+                packet,
+                path
+            )

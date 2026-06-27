@@ -12,7 +12,7 @@ class PacketPanel:
         latency
     ):
 
-        st.subheader("📦 Packet Information")
+        st.subheader("Packet Information")
 
         col1, col2 = st.columns(2)
 
