@@ -3,12 +3,13 @@
 import json
 from pathlib import Path
 
+from models.universe import Universe
 
 class ConfigLoader:
     def __init__(self, config_path: str):
         self.config_path = Path(config_path)
 
-    def load(self) -> dict:
+    def load(self) -> Universe:
         """
         Load and return the universe configuration.
         """
@@ -18,6 +19,8 @@ class ConfigLoader:
             )
 
         with open(self.config_path, "r", encoding="utf-8") as file:
-            data = json.load(file)
+            raw_data = json.load(file)
+        
+        universe = Universe(**raw_data)
 
-        return data
+        return universe

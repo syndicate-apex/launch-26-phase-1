@@ -8,28 +8,35 @@ def main():
 
     loader = ConfigLoader("config/universe-config.json")
 
-    config = loader.load()
+    universe = loader.load()
 
-    metadata = config["universe_metadata"]
-    planets = config["nodes"]
+    metadata = universe.universe_metadata
 
     print("Universe Metadata")
     print("-------------------")
 
-    for key, value in metadata.items():
-        print(f"{key}: {value}")
+    print(f"System Name : {metadata.system_name}")
+    print(f"Speed of Light : {metadata.speed_of_light_kms} km/s")
+    print(
+        f"Max Hop Distance : "
+        f"{metadata.max_void_hop_distance_km} km"
+    )
 
     print("\nPlanets Loaded")
     print("-------------------")
 
-    for planet in planets:
+    for planet in universe.nodes:
+
         print(
-            f"{planet['id']} | "
-            f"Base-{planet['codex']} | "
-            f"Towers: {planet['active_towers']}"
+            f"{planet.id} | "
+            f"Base-{planet.codex} | "
+            f"Towers: {planet.active_towers}"
         )
 
-    print(f"\nSuccessfully loaded {len(planets)} planets.")
+    print(
+        f"\nSuccessfully loaded "
+        f"{len(universe.nodes)} planets."
+    )
 
 
 if __name__ == "__main__":
