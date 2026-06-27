@@ -3,7 +3,11 @@ import streamlit as st
 from services.config_loader import ConfigLoader
 from services.tower_service import TowerService
 from services.graph_service import GraphService
+from services.routing_service import RoutingService
+
 from dashboard.graph_plotly import PlotlyGraph
+from dashboard.controls import DashboardControls
+from dashboard.route_panel import RoutePanel
 
 
 def load_backend():
@@ -38,11 +42,49 @@ def main():
         "Interactive Visualization Plugin"
     )
 
+    # ---------------------------------------
+    # Load Backend
+    # ---------------------------------------
+
     universe, graph = load_backend()
 
     st.success(
         "Backend Loaded Successfully"
     )
+
+    # ---------------------------------------
+    # Sidebar Controls
+    # ---------------------------------------
+
+    (
+        origin,
+        destination,
+        message,
+        find_route
+    ) = DashboardControls.routing_controls(
+        universe
+    )
+
+    # ---------------------------------------
+    # Routing
+    # ---------------------------------------
+
+    path = None
+    latency = None
+
+    if find_route:
+
+        path, latency = (
+            RoutingService.find_lowest_latency_path(
+                graph,
+                origin,
+                destination
+            )
+        )
+
+    # ---------------------------------------
+    # Dashboard Metrics
+    # ---------------------------------------
 
     col1, col2, col3 = st.columns(3)
 
@@ -68,26 +110,34 @@ def main():
         )
 
     st.divider()
-    
-    # st.subheader("Loaded Planets")
 
-    # for planet in universe.nodes:
+    # ---------------------------------------
+    # Network Graph
+    # ---------------------------------------
 
-    #     st.write(
-    #         f"{planet.id}"
-    #     )
-
-    
+    st.subheader("Universe Network")
 
     figure = PlotlyGraph.create(
-    graph,
-    universe
-)
-    
+        graph,
+        active_path=path
+    )
+
     st.plotly_chart(
-		figure,
-		use_container_width=True
-	)
+        figure,
+        use_container_width=True
+    )
+
+    # ---------------------------------------
+    # Route Details
+    # ---------------------------------------
+
+    if path:
+
+        RoutePanel.show(
+            path,
+            latency
+        )
+
 
 if __name__ == "__main__":
     main()

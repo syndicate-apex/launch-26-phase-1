@@ -6,28 +6,47 @@ from dashboard.graph_converter import GraphConverter
 class PlotlyGraph:
 
     @staticmethod
-    def create(graph, universe):
+    def create(graph, active_path=None):
 
-        pos = GraphConverter.get_positions(universe)
+        pos = GraphConverter.get_positions(graph)
 
-        edge_x = []
-        edge_y = []
+        edge_traces = []
 
         for source, destination in graph.edges():
 
             x0, y0 = pos[source]
             x1, y1 = pos[destination]
 
-            edge_x.extend([x0, x1, None])
-            edge_y.extend([y0, y1, None])
+            color = "#888"
+            width = 2
 
-        edge_trace = go.Scatter(
-            x=edge_x,
-            y=edge_y,
-            mode="lines",
-            line=dict(width=2),
-            hoverinfo="none"
-        )
+            if active_path:
+
+                for i in range(len(active_path) - 1):
+
+                    a = active_path[i]
+                    b = active_path[i + 1]
+
+                    if (
+                        (source == a and destination == b)
+                        or
+                        (source == b and destination == a)
+                    ):
+                        color = "green"
+                        width = 5
+
+            edge_traces.append(
+                go.Scatter(
+                    x=[x0, x1],
+                    y=[y0, y1],
+                    mode="lines",
+                    hoverinfo="none",
+                    line=dict(
+                        color=color,
+                        width=width
+                    )
+                )
+            )
 
         node_x = []
         node_y = []
@@ -56,25 +75,22 @@ class PlotlyGraph:
 
         fig = go.Figure()
 
-        fig.add_trace(edge_trace)
+        for trace in edge_traces:
+            fig.add_trace(trace)
 
         fig.add_trace(node_trace)
 
         fig.update_layout(
-
             showlegend=False,
-
             margin=dict(
                 l=20,
                 r=20,
                 t=20,
                 b=20
             ),
-
             xaxis=dict(
                 visible=False
             ),
-
             yaxis=dict(
                 visible=False
             )

@@ -1,13 +1,15 @@
 class GraphConverter:
 
     @staticmethod
-    def get_positions(universe):
+    def get_positions(graph):
 
         positions = {}
 
-        for planet in universe.nodes:
+        for node, data in graph.nodes(data=True):
 
-            positions[planet.id] = (
+            planet = data["planet"]
+
+            positions[node] = (
                 planet.x,
                 planet.y
             )
