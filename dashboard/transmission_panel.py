@@ -1,11 +1,11 @@
 import streamlit as st
 
 from models.packet import Packet
-from simulator.transmission_simulator import (
-    TransmissionSimulator
-)
 
 from dashboard.event_log import EventLog
+from dashboard.transmission_adapter import (
+    TransmissionAdapter
+)
 
 
 class TransmissionPanel:
@@ -20,14 +20,18 @@ class TransmissionPanel:
         graph
     ):
 
-        st.subheader("Packet Transmission")
+        st.subheader("📡 Packet Transmission")
 
         if st.button(
             "Transmit Packet",
+            key="transmit_packet_button",
             use_container_width=True
         ):
 
-            # Create packet
+            # ----------------------------------
+            # Create Packet
+            # ----------------------------------
+
             packet = Packet(
                 origin_id=origin,
                 destination_id=destination,
@@ -35,15 +39,32 @@ class TransmissionPanel:
                 payload=message
             )
 
-            # Run existing transmission simulator
-            TransmissionSimulator.transmit(
-                packet=packet,
-                path=path,
-                universe=universe,
-                graph=graph
+            # ----------------------------------
+            # Run Existing Simulator
+            # ----------------------------------
+
+            result = TransmissionAdapter.run(
+                packet,
+                path,
+                universe,
+                graph
             )
 
+            packet = result["packet"]
+            console = result["console"]
+
             st.success("Transmission Completed")
+
+            # ----------------------------------
+            # Transmission Console
+            # ----------------------------------
+
+            st.subheader("Transmission Console")
+
+            st.code(
+                console,
+                language="text"
+            )
 
             # ----------------------------------
             # Final Packet
@@ -51,7 +72,9 @@ class TransmissionPanel:
 
             st.subheader("Final Packet")
 
-            st.json(packet.__dict__)
+            st.json(
+                packet.model_dump()
+            )
 
             # ----------------------------------
             # Hop Log
