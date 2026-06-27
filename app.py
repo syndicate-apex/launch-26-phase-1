@@ -21,6 +21,10 @@ from dashboard.statistics_panel import (
 
 from dashboard.chaos_panel import ChaosPanel
 
+from dashboard.comparison_panel import (
+    ComparisonPanel
+)
+
 
 def load_backend():
 
@@ -65,6 +69,12 @@ def main():
 
     if "failed_nodes" not in st.session_state:
         st.session_state.failed_nodes = []
+
+    if "original_path" not in st.session_state:
+        st.session_state.original_path = None
+
+    if "original_latency" not in st.session_state:
+        st.session_state.original_latency = None
 
     # ---------------------------------------
     # Load Backend
@@ -123,6 +133,8 @@ def main():
 
         st.session_state.path = path
         st.session_state.latency = latency
+        st.session_state.original_path = path.copy()
+        st.session_state.original_latency = latency
 
     # ---------------------------------------
     # Dashboard Metrics
@@ -206,24 +218,6 @@ def main():
                 )
 
                 if new_path:
-
-                    st.success(
-                        f"Node '{failed_node}' failed."
-                    )
-
-                    st.info(
-                        "New Route"
-                    )
-
-                    st.write(
-                        " → ".join(new_path)
-                    )
-
-                    st.metric(
-                        "New Latency",
-                        f"{new_latency:.6f} s"
-                    )
-
                     st.session_state.graph = failed_graph
                     st.session_state.path = new_path
                     st.session_state.latency = new_latency
@@ -239,6 +233,35 @@ def main():
                 universe,
                 st.session_state.graph
             )
+
+            if (st.session_state.original_path and st.session_state.failed_nodes):
+
+                ComparisonPanel.show(
+                    st.session_state.original_path,
+                    st.session_state.original_latency,
+                    st.session_state.path,
+                    st.session_state.latency,
+                    st.session_state.failed_nodes[0],
+                    st.session_state.original_graph,
+                    st.session_state.graph
+                )
+
+                if st.button(
+                    "Reset Simulation",
+                    use_container_width=True
+                ):
+
+                    st.session_state.graph = (
+                        st.session_state.original_graph.copy()
+                    )
+
+                    st.session_state.path = None
+                    st.session_state.latency = None
+                    st.session_state.original_path = None
+                    st.session_state.original_latency = None
+                    st.session_state.failed_nodes = []
+
+                    st.rerun()
 
             StatisticsPanel.show(
                 st.session_state.graph,
