@@ -201,7 +201,7 @@ def main():
 
     origin = "Aegis"
     destination = "Caelum"
-    
+
     path, total_latency = (
         RoutingService.find_lowest_latency_path(
             graph,
@@ -209,14 +209,14 @@ def main():
             destination
         )
     )
-    
+
     packet = Packet(
         origin_id=origin,
         destination_id=destination,
         current_id=origin,
         payload="Hello World"
     )
-    
+
     TransmissionSimulator.transmit(
         packet=packet,
         path=path,
@@ -224,6 +224,67 @@ def main():
         graph=graph
     )
 
+    print("\n===== CHAOS TEST =====")
+
+    origin = "Aegis"
+    destination = "Caelum"
+    
+    print("\nOriginal Route")
+    
+    path, latency = (
+        RoutingService.find_lowest_latency_path(
+            graph,
+            origin,
+            destination
+        )
+    )
+    
+    print(" -> ".join(path))
+    
+    print(
+        f"Latency : {latency:.6f} s"
+    )
+    
+    # Simulate node failure
+    
+    failed_node = "Dawn"
+    
+    failed_graph = (
+        RoutingService.disable_node(
+            graph,
+            failed_node
+        )
+    )
+    
+    print(
+        f"\nRecomputing route after "
+        f"{failed_node} failure..."
+    )
+    
+    new_path, new_latency = (
+        RoutingService.reroute_after_failure(
+            failed_graph,
+            origin,
+            destination
+        )
+    )
+    
+    if new_path:
+    
+        print("\nNew Route")
+    
+        print(" -> ".join(new_path))
+    
+        print(
+            f"Latency : "
+            f"{new_latency:.6f} s"
+        )
+    
+        RoutingService.print_route_details(
+            failed_graph,
+            new_path
+        )
+    
 
 if __name__ == "__main__":
     main()
