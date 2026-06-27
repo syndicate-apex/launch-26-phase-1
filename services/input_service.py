@@ -61,3 +61,40 @@ class InputService:
         return input(
             "\nEnter Message to Send: "
         )
+    
+    @staticmethod
+    def get_failed_node(universe, origin, destination):
+    
+        print("\nAvailable Nodes for Failure Simulation")
+        print("-" * 40)
+    
+        available_nodes = []
+    
+        for planet in universe.nodes:
+        
+            # Do not allow failing source or destination
+            if planet.id != origin and planet.id != destination:
+            
+                available_nodes.append(planet.id)
+    
+                print(
+                    f"{len(available_nodes)}. {planet.id}"
+                )
+    
+        while True:
+        
+            try:
+            
+                choice = int(
+                    input(
+                        "\nSelect Node to Fail (number): "
+                    )
+                )
+    
+                if 1 <= choice <= len(available_nodes):
+                    return available_nodes[choice - 1]
+    
+                print("Invalid selection.")
+    
+            except ValueError:
+                print("Please enter a valid number.")

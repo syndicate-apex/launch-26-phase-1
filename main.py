@@ -182,9 +182,15 @@ def main():
         f"Latency : {total_latency:.6f} s"
     )
 
-    # Simulate node failure
+    # Select failed node dynamically
 
-    failed_node = "Dawn"
+    failed_node = (
+    InputService.get_failed_node(
+        universe,
+        origin,
+        destination
+        )
+    )
 
     failed_graph = (
         RoutingService.disable_node(
