@@ -10,6 +10,7 @@ from models.packet import Packet
 from simulator.transmission_simulator import (
     TransmissionSimulator
 )
+from visualization.packet_animation import PacketAnimation
 
 
 def main():
@@ -197,6 +198,12 @@ def main():
         path
     )
 
+    UniverseVisualizer.draw_universe(
+    graph,
+    active_path=path,
+    title="Lowest Latency Route"
+    )
+
     print("\n===== PACKET SIMULATION TEST =====")
 
     origin = "Aegis"
@@ -224,13 +231,15 @@ def main():
         graph=graph
     )
 
+    PacketAnimation.animate(path)
+
     print("\n===== CHAOS TEST =====")
 
     origin = "Aegis"
     destination = "Caelum"
-    
+
     print("\nOriginal Route")
-    
+
     path, latency = (
         RoutingService.find_lowest_latency_path(
             graph,
@@ -238,29 +247,29 @@ def main():
             destination
         )
     )
-    
+
     print(" -> ".join(path))
-    
+
     print(
         f"Latency : {latency:.6f} s"
     )
-    
+
     # Simulate node failure
-    
+
     failed_node = "Dawn"
-    
+
     failed_graph = (
         RoutingService.disable_node(
             graph,
             failed_node
         )
     )
-    
+
     print(
         f"\nRecomputing route after "
         f"{failed_node} failure..."
     )
-    
+
     new_path, new_latency = (
         RoutingService.reroute_after_failure(
             failed_graph,
@@ -268,23 +277,30 @@ def main():
             destination
         )
     )
-    
+
     if new_path:
-    
+
         print("\nNew Route")
-    
+
         print(" -> ".join(new_path))
-    
+
         print(
             f"Latency : "
             f"{new_latency:.6f} s"
         )
-    
+
         RoutingService.print_route_details(
             failed_graph,
             new_path
         )
-    
+
+        UniverseVisualizer.draw_universe(
+            failed_graph,
+            active_path=new_path,
+            failed_nodes=["Dawn"],
+            title="Network After Dawn Failure"
+)
+
 
 if __name__ == "__main__":
     main()
