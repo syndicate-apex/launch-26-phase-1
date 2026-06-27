@@ -9,6 +9,7 @@ from dashboard.graph_plotly import PlotlyGraph
 from dashboard.controls import DashboardControls
 from dashboard.route_panel import RoutePanel
 
+from dashboard.packet_panel import PacketPanel
 
 def load_backend():
 
@@ -111,33 +112,37 @@ def main():
 
     st.divider()
 
-    # ---------------------------------------
-    # Network Graph
-    # ---------------------------------------
+    left, right = st.columns([2, 1])
+    with left:
 
-    st.subheader("Universe Network")
+        st.subheader("Universe Network")
 
-    figure = PlotlyGraph.create(
-        graph,
-        active_path=path
-    )
-
-    st.plotly_chart(
-        figure,
-        use_container_width=True
-    )
-
-    # ---------------------------------------
-    # Route Details
-    # ---------------------------------------
-
-    if path:
-
-        RoutePanel.show(
-            path,
-            latency
+        figure = PlotlyGraph.create(
+            graph,
+            active_path=path
         )
 
+        st.plotly_chart(
+            figure,
+            use_container_width=True
+        )
+
+    with right:
+
+        if path:
+
+            RoutePanel.show(
+                path,
+                latency
+            )
+
+            PacketPanel.show(
+                origin,
+                destination,
+                message,
+                path,
+                latency
+            )
 
 if __name__ == "__main__":
     main()
