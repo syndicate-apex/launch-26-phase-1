@@ -1,30 +1,152 @@
-# Relic Ring Protocol
+# Relic Ring Protocol 🚀
 
-A network simulation system developed for the **Launch26 Hackathon** to reconstruct interplanetary communication across the **Zeta-26** star system.
+## Launch26 Hackathon - Phase 01 Submission
 
-The system simulates physical signal propagation, codex translation between planets, shortest-path routing, and dynamic rerouting under node failures.
+Relic Ring Protocol is a resilient interplanetary communication network simulator built for the **Launch26 Hackathon - Phase 01** challenge.
 
----
+The system simulates communication between planets in the Zeta-26 universe by:
 
-## Features
-
-* Dynamic parsing of `universe-config.json`
-* Interplanetary network graph construction
-* Physical latency simulation
-
-  * Fiber transit delay
-  * Tower processing delay
-  * Atmospheric refraction delay
-  * Void transmission delay
-* Codex (numerical base) translation between planets
-* Lowest-latency route computation
-* Multi-hop packet transmission
-* Dynamic rerouting around failed nodes or links
-* Packet hop logging and visualization
+* Dynamically loading the universe configuration
+* Generating communication towers
+* Building an interplanetary communication graph
+* Computing lowest-latency routes
+* Translating messages across planetary codices
+* Simulating packet transmissions
+* Handling network failures through automatic rerouting
 
 ---
 
-## Project Structure
+# 🌌 Features
+
+## ✅ Dynamic Universe Initialization
+
+* Loads universe information from a JSON configuration file.
+* Supports easy expansion by modifying configuration files without changing source code.
+
+---
+
+## ✅ Communication Tower Generation
+
+Each planet automatically generates communication towers based on:
+
+* Planet radius
+* Number of active towers
+
+Towers are positioned evenly around the planet.
+
+---
+
+## ✅ Network Graph Construction
+
+The communication network is represented as a graph using **NetworkX**.
+
+Graph properties include:
+
+* Nodes → Planets
+* Edges → Communication links
+* Edge weights → Latency
+
+---
+
+## ✅ Lowest-Latency Routing
+
+Uses **Dijkstra's Algorithm** to determine the optimal communication route between two planets.
+
+Routing is based on:
+
+* Internal planetary transit latency
+* Interplanetary travel latency
+* Tower processing delays
+
+---
+
+## ✅ Multi-Hop Packet Transmission
+
+Simulates packet transmission across multiple planets.
+
+At each hop the system:
+
+1. Encodes the payload using the destination planet's codex.
+2. Converts payload to binary.
+3. Decodes the payload.
+4. Records transmission metadata.
+
+---
+
+## ✅ Dynamic Codex Translation
+
+Each planet uses a unique numeral base (codex).
+
+Example:
+
+| Planet  | Codex Base |
+| ------- | ---------- |
+| Aegis   | 4          |
+| Boreas  | 5          |
+| Dawn    | 6          |
+| Elysium | 11         |
+| Fenix   | 9          |
+| Caelum  | 14         |
+
+Messages are automatically translated at every hop.
+
+---
+
+## ✅ Hop Logging
+
+Every transmission stores detailed hop information.
+
+Example:
+
+```python
+{
+    'source_planet': 'Boreas',
+    'destination_planet': 'Dawn',
+    'sender_tower': 1,
+    'receiver_tower': 5
+}
+```
+
+---
+
+## ✅ Dynamic Failure Recovery (Chaos Test)
+
+The system supports:
+
+* Node failures
+* Automatic rerouting
+* Packet delivery after failures
+
+Example:
+
+Initial route:
+
+```text
+Boreas → Dawn → Caelum
+```
+
+After Dawn failure:
+
+```text
+Boreas → Elysium → Caelum
+```
+
+---
+
+## ✅ Interactive CLI
+
+Users can dynamically select:
+
+* Source planet
+* Destination planet
+* Message payload
+* Failed node for chaos testing
+
+No hardcoded routes are used.
+
+---
+
+# 🏗️ Project Structure
 
 ```text
 relic-ring-protocol/
@@ -33,67 +155,65 @@ relic-ring-protocol/
 │   └── universe-config.json
 │
 ├── models/
+│   ├── packet.py
+│   ├── planet.py
+│   ├── tower.py
+│   └── universe.py
+│
 ├── services/
+│   ├── codex_service.py
+│   ├── config_loader.py
+│   ├── graph_service.py
+│   ├── input_service.py
+│   ├── latency_service.py
+│   ├── routing_service.py
+│   ├── tower_routing_service.py
+│   └── tower_service.py
+│
 ├── simulator/
+│   └── transmission_simulator.py
+│
 ├── visualization/
-├── tests/
-├── docs/
+│   ├── packet_animation.py
+│   └── universe_visualizer.py
 │
 ├── main.py
 ├── environment.yml
-├── README.md
-└── .gitignore
+└── README.md
 ```
 
 ---
 
-## Prerequisites
+# ⚙️ Environment Setup
 
-Install one of the following:
-
-* Anaconda
-* Miniconda
-
----
-
-## Environment Setup
-
-### 1. Clone the repository
+## 1. Clone Repository
 
 ```bash
-git clone <your-github-repository-url>
+git clone <repository-url>
 cd relic-ring-protocol
 ```
 
-### 2. Create the Conda environment
+---
+
+## 2. Create Conda Environment
 
 ```bash
 conda env create -f environment.yml
 ```
 
-### 3. Activate the environment
+---
+
+## 3. Activate Environment
 
 ```bash
 conda activate relic-ring
 ```
 
-### 4. Verify installation
-
-```bash
-python --version
-```
-
-Expected output:
-
-```text
-Python 3.11.x
-```
-
 ---
 
-## Running the Application
+# ▶️ Running the Project
 
-Run the application using:
+Execute:
 
 ```bash
 python main.py
@@ -101,65 +221,164 @@ python main.py
 
 ---
 
-## Configuration
-
-The universe configuration is stored in:
+# 🖥️ Example Execution
 
 ```text
-config/universe-config.json
+Available Planets
+
+1. Aegis
+2. Boreas
+3. Dawn
+4. Elysium
+5. Fenix
+6. Caelum
+
+Select Origin Planet: 2
+Select Destination Planet: 6
+
+Enter Message to Send: Hello Launch26
 ```
-
-All planetary properties and physical constants
-are loaded dynamically from this file.
-
-No planetary values are hardcoded.
 
 ---
 
-## Core Simulation Components
+# 🔁 Routing Example
 
-### Physical Propagation
+```text
+Best Route:
 
-The protocol calculates latency using:
+Boreas -> Dawn -> Caelum
+```
 
-* Internal crust fiber transit
+---
+
+# 📦 Packet Transmission Example
+
+```text
+Boreas -> Dawn
+
+Encoded (Base 6):
+['321', '52']
+
+Binary Stream:
+1100100001 01010010
+
+Decoded Message:
+Hello Launch26
+```
+
+---
+
+# ⚠️ Chaos Test Example
+
+```text
+Original Route
+
+Boreas -> Dawn -> Caelum
+
+Node 'Dawn' has been disabled.
+
+Recomputing route...
+
+New Route
+
+Boreas -> Elysium -> Caelum
+```
+
+---
+
+# 🧠 Algorithms Used
+
+## Dijkstra's Algorithm
+
+Used for:
+
+* Lowest-latency route computation
+* Dynamic rerouting
+
+---
+
+## Tower Pair Optimization
+
+Determines:
+
+* Closest sender tower
+* Closest receiver tower
+
+for every interplanetary transmission.
+
+---
+
+# 📊 Latency Model
+
+Total latency consists of:
+
+```text
+Total Latency =
+Source Internal Transit
++ Interplanetary Void Travel
++ Destination Internal Transit
+```
+
+### Internal Transit
+
+Includes:
+
+* Fiber traversal time
 * Tower processing delays
+
+### Void Transit
+
+Includes:
+
 * Atmospheric refraction
-* Interplanetary void transmission
-
-### Routing
-
-* Enforces maximum wireless hop distance.
-* Computes the lowest-latency route.
-* Supports dynamic rerouting around failed nodes.
-
-### Data Translation
-
-Messages are translated between planetary codices during transmission.
-
-Example:
-
-```text
-ASCII → Next Hop Codex → Binary Stream
-```
+* Interplanetary distance
+* Speed of light constraints
 
 ---
 
-## Demonstration Milestones
+# 🎥 Demo Workflow
 
-The implementation demonstrates:
-
-* Universe initialization
-* Multi-hop packet transmission
-* Detailed latency breakdown
-* Dynamic rerouting under failures
+1. Load universe.
+2. Visualize network.
+3. Select source and destination planets.
+4. Compute lowest-latency route.
+5. Simulate packet transmission.
+6. Display codex transformations.
+7. Perform chaos test.
+8. Demonstrate automatic rerouting.
+9. Deliver packet successfully after failure.
 
 ---
 
-## Team
+# 🛠️ Technologies Used
 
-Launch26
+* Python 3.12
+* NetworkX
+* Matplotlib
+* Pydantic
+* NumPy
+* Conda
 
-Syndicate Team 
+---
 
-University of Kelaniya
+# 🏆 Launch26 Challenge Requirements Covered
+
+| Requirement              | Status |
+| ------------------------ | ------ |
+| Dynamic universe loading | ✅      |
+| Lowest latency routing   | ✅      |
+| Multi-hop communication  | ✅      |
+| Codex translation        | ✅      |
+| Packet tracing           | ✅      |
+| Hop logging              | ✅      |
+| Dynamic rerouting        | ✅      |
+| Chaos testing            | ✅      |
+| Visualization            | ✅      |
+
+---
+
+# 👥 Team
+
+**Team Name:** Syndicate
+
+Built for **Launch26 Hackathon - Phase 01** 🚀
