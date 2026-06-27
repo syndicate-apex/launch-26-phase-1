@@ -6,7 +6,11 @@ from dashboard.graph_converter import GraphConverter
 class PlotlyGraph:
 
     @staticmethod
-    def create(graph, active_path=None):
+    def create(
+    graph,
+    active_path=None,
+    failed_nodes=None
+):
 
         pos = GraphConverter.get_positions(graph)
 
@@ -68,7 +72,13 @@ class PlotlyGraph:
             text=node_text,
             textposition="top center",
             marker=dict(
-                size=22
+                size=20,
+                color=[
+                    "red"
+                    if failed_nodes and node in failed_nodes
+                    else "#1f77b4"
+                    for node in graph.nodes()
+                ]
             ),
             hovertemplate="%{text}<extra></extra>"
         )

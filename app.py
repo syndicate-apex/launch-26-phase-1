@@ -19,6 +19,9 @@ from dashboard.statistics_panel import (
     StatisticsPanel
 )
 
+from dashboard.chaos_panel import ChaosPanel
+
+
 def load_backend():
 
     loader = ConfigLoader(
@@ -81,6 +84,9 @@ def main():
     path = None
     latency = None
 
+    failed_nodes = []
+    failed_graph = graph
+
     if find_route:
 
         path, latency = (
@@ -127,7 +133,8 @@ def main():
 
         figure = PlotlyGraph.create(
             graph,
-            active_path=path
+            active_path=path,
+            failed_nodes=failed_nodes
         )
 
         st.plotly_chart(
@@ -151,6 +158,53 @@ def main():
                 path,
                 latency
             )
+
+            failed_node, simulate = (
+                ChaosPanel.show(path)
+            )
+
+            if simulate:
+            
+                failed_graph = (
+                    RoutingService.disable_node(
+                        graph,
+                        failed_node
+                    )
+                )
+
+                new_path, new_latency = (
+                    RoutingService.reroute_after_failure(
+                        failed_graph,
+                        origin,
+                        destination
+                    )
+                )
+
+                if new_path:
+
+                    st.success(
+                        f"Node '{failed_node}' failed."
+                    )
+
+                    st.info(
+                        "New Route"
+                    )
+
+                    st.write(
+                        " → ".join(new_path)
+                    )
+
+                    st.metric(
+                        "New Latency",
+                        f"{new_latency:.6f} s"
+                    )
+
+                    path = new_path
+                    latency = new_latency
+
+                    graph = failed_graph
+
+                    failed_nodes = [failed_node]
 
             TransmissionPanel.show(
                 origin,
