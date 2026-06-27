@@ -6,6 +6,10 @@ from visualization.universe_visualizer import UniverseVisualizer
 from services.codex_service import CodexService
 from services.latency_service import LatencyService
 from services.tower_routing_service import TowerRoutingService
+from models.packet import Packet
+from simulator.transmission_simulator import (
+    TransmissionSimulator
+)
 
 
 def main():
@@ -191,6 +195,33 @@ def main():
     RoutingService.print_route_details(
         graph,
         path
+    )
+
+    print("\n===== PACKET SIMULATION TEST =====")
+
+    origin = "Aegis"
+    destination = "Caelum"
+    
+    path, total_latency = (
+        RoutingService.find_lowest_latency_path(
+            graph,
+            origin,
+            destination
+        )
+    )
+    
+    packet = Packet(
+        origin_id=origin,
+        destination_id=destination,
+        current_id=origin,
+        payload="Hello World"
+    )
+    
+    TransmissionSimulator.transmit(
+        packet=packet,
+        path=path,
+        universe=universe,
+        graph=graph
     )
 
 
