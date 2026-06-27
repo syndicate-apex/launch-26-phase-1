@@ -2,6 +2,7 @@ from services.config_loader import ConfigLoader
 from services.tower_service import TowerService
 from services.graph_service import GraphService
 from visualization.universe_visualizer import UniverseVisualizer
+from services.codex_service import CodexService
 
 def main():
 
@@ -33,6 +34,26 @@ def main():
     print(f"Nodes : {graph.number_of_nodes()}")
     print(f"Edges : {graph.number_of_edges()}")
     UniverseVisualizer.draw_universe(graph)
+
+    print("\n===== CODEX TRANSLATION TEST =====\n")
+
+    message = "Hello World"
+    
+    print(f"Original Message : {message}")
+    
+    # Aegis -> Boreas (Base 5)
+    encoded = CodexService.encode_payload(message, 5)
+    
+    print(f"\nEncoded (Base 5):")
+    print(encoded)
+    
+    decoded = CodexService.decode_payload(
+        encoded,
+        5
+    )
+    
+    print("\nDecoded:")
+    print(decoded)
         
 @staticmethod
 def print_graph(graph):
