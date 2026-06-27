@@ -222,10 +222,18 @@ def main():
             f"{new_latency:.6f} s"
         )
 
+        # ==========================================
+        # Route Details After Failure
+        # ==========================================
+
         RoutingService.print_route_details(
             failed_graph,
             new_path
         )
+
+        # ==========================================
+        # Visualize New Network
+        # ==========================================
 
         UniverseVisualizer.draw_universe(
             failed_graph,
@@ -233,6 +241,30 @@ def main():
             failed_nodes=[failed_node],
             title="Network After Node Failure"
         )
+
+        # ==========================================
+        # Packet Transmission After Failure
+        # ==========================================
+    
+        print(
+            "\n===== PACKET TRANSMISSION AFTER FAILURE ====="
+        )
+    
+        rerouted_packet = Packet(
+            origin_id=origin,
+            destination_id=destination,
+            current_id=origin,
+            payload=message
+        )
+    
+        TransmissionSimulator.transmit(
+            packet=rerouted_packet,
+            path=new_path,
+            universe=universe,
+            graph=failed_graph
+        )
+    
+        PacketAnimation.animate(new_path)
 
 
 if __name__ == "__main__":
