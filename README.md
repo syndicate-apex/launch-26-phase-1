@@ -1,432 +1,197 @@
-# Relic Ring Protocol 🚀
+# Relic Ring Protocol
 
-## Launch26 Hackathon - Phase 01 Submission
+A network simulation system developed for the **Launch26 Hackathon** to reconstruct interplanetary communication across the **Zeta-26** star system.
 
-Relic Ring Protocol is a resilient interplanetary communication network simulator built for the **Launch26 Hackathon - Phase 01** challenge.
-
-The system simulates communication between planets in the Zeta-26 universe by:
-
-* Dynamically loading the universe configuration
-* Generating communication towers
-* Building an interplanetary communication graph
-* Computing lowest-latency routes
-* Translating messages across planetary codices
-* Simulating packet transmissions
-* Handling network failures through automatic rerouting
+The system simulates physical signal propagation, codex translation between planets, shortest-path routing, and dynamic rerouting under node failures.
 
 ---
 
-# 🌌 Features
+## Features
 
-## ✅ Dynamic Universe Initialization
+* Dynamic parsing of `universe-config.json`
+* Interplanetary network graph construction
+* Physical latency simulation
 
-* Loads universe information from a JSON configuration file.
-* Supports easy expansion by modifying configuration files without changing source code.
-
----
-
-## ✅ Communication Tower Generation
-
-Each planet automatically generates communication towers based on:
-
-* Planet radius
-* Number of active towers
-
-Towers are positioned evenly around the planet.
+  * Fiber transit delay
+  * Tower processing delay
+  * Atmospheric refraction delay
+  * Void transmission delay
+* Codex (numerical base) translation between planets
+* Lowest-latency route computation
+* Multi-hop packet transmission
+* Dynamic rerouting around failed nodes or links
+* Packet hop logging and visualization
 
 ---
 
-## ✅ Network Graph Construction
-
-The communication network is represented as a graph using **NetworkX**.
-
-Graph properties include:
-
-* Nodes → Planets
-* Edges → Communication links
-* Edge weights → Latency
-
----
-
-## ✅ Lowest-Latency Routing
-
-Uses **Dijkstra's Algorithm** to determine the optimal communication route between two planets.
-
-Routing is based on:
-
-* Internal planetary transit latency
-* Interplanetary travel latency
-* Tower processing delays
-
----
-
-## ✅ Multi-Hop Packet Transmission
-
-Simulates packet transmission across multiple planets.
-
-At each hop the system:
-
-1. Encodes the payload using the destination planet's codex.
-2. Converts payload to binary.
-3. Decodes the payload.
-4. Records transmission metadata.
-
----
-
-## ✅ Dynamic Codex Translation
-
-Each planet uses a unique numeral base (codex).
-
-Example:
-
-| Planet  | Codex Base |
-| ------- | ---------- |
-| Aegis   | 4          |
-| Boreas  | 5          |
-| Dawn    | 6          |
-| Elysium | 11         |
-| Fenix   | 9          |
-| Caelum  | 14         |
-
-Messages are automatically translated at every hop.
-
----
-
-## ✅ Hop Logging
-
-Every transmission stores detailed hop information.
-
-Example:
-
-```python
-{
-    'source_planet': 'Boreas',
-    'destination_planet': 'Dawn',
-    'sender_tower': 1,
-    'receiver_tower': 5
-}
-```
-
----
-
-## ✅ Dynamic Failure Recovery (Chaos Test)
-
-The system supports:
-
-* Node failures
-* Automatic rerouting
-* Packet delivery after failures
-
-Example:
-
-Initial route:
-
-```text
-Boreas → Dawn → Caelum
-```
-
-After Dawn failure:
-
-```text
-Boreas → Elysium → Caelum
-```
-
----
-
-## ✅ Interactive Web Dashboard
-
-Users can dynamically interact with:
-
-* Source and destination planet selection
-* Message payload input
-* Network visualization with graph display
-* Real-time transmission tracking
-* Chaos testing and failure simulation
-* Statistics and route comparison
-* Event logging and monitoring
-
-No hardcoded routes are used.
-
----
-
-# 🏗️ Project Structure
+## Project Structure
 
 ```text
 launch-26-phase-1/
 │
 ├── config/
-│   └── universe-config.json
+│   └── universe-config.json      # Universe setup
 │
-├── models/
+├── dashboard/                     # Streamlit dashboard pages & components
+│   ├── graph_plotly.py
+│   ├── controls.py
+│   ├── transmission_panel.py
+│   └── ...
+│
+├── models/                        # Core domain models
 │   ├── packet.py
 │   ├── planet.py
-│   ├── tower.py
-│   └── universe.py
+│   └── ...
 │
-├── services/
-│   ├── codex_service.py
-│   ├── config_loader.py
-│   ├── graph_service.py
-│   ├── input_service.py
+├── services/                      # Business logic & latency/codex calculations
 │   ├── latency_service.py
-│   ├── routing_service.py
-│   ├── tower_routing_service.py
-│   └── tower_service.py
+│   ├── codex_service.py
+│   └── ...
 │
-├── simulator/
+├── simulator/                     # Simulation execution engine
 │   └── transmission_simulator.py
 │
-├── visualization/
-│   ├── packet_animation.py
+├── visualization/                 # CLI-based visualizations (network graphs)
 │   └── universe_visualizer.py
 │
-├── dashboard/
-│   ├── __init__.py
-│   ├── chaos_panel.py
-│   ├── comparison_panel.py
-│   ├── config.py
-│   ├── controls.py
-│   ├── event_log.py
-│   ├── graph_converter.py
-│   ├── graph_plotly.py
-│   ├── layout.py
-│   ├── packet_panel.py
-│   ├── route_panel.py
-│   ├── statistics_panel.py
-│   ├── transmission_adapter.py
-│   └── transmission_panel.py
-│
-├── output/
-│
-├── main.py
-├── app.py
-├── Dockerfile
-├── docker-compose.yml
-├── environment.yml
-├── requirements.txt
-├── .gitignore
-└── README.md
+├── app.py                         # Streamlit UI Entry Point
+├── main.py                        # Interactive CLI Entry Point
+├── Dockerfile                     # Docker container configuration
+├── docker-compose.yml             # Docker Compose orchestration
+├── requirements.txt               # PIP dependencies (for Docker)
+├── environment.yml                # Conda environment definition
+├── README.md                      # Documentation
+└── .gitignore
 ```
 
 ---
 
-# ⚙️ Environment Setup
+## Prerequisites
 
-## 1. Clone Repository
+For the easiest setup, install **Docker** and **Docker Compose**:
+* [Docker Desktop (Windows/macOS/Linux)](https://www.docker.com/products/docker-desktop/)
 
+Alternatively, for local machine installation, install a Conda distribution:
+* [Miniconda](https://docs.anaconda.com/miniconda/) or [Anaconda](https://www.anaconda.com/download/)
+
+---
+
+## Environment Setup & Running
+
+### Option 1: Running with Docker (Recommended)
+
+Docker Compose allows you to spin up the Streamlit UI or run the interactive CLI immediately without installing Python or packages locally.
+
+#### 1. Clone the repository
 ```bash
-git clone <repository-url>
-cd launch-26-phase-1
+git clone <your-github-repository-url>
+cd relic-ring-protocol
+```
+
+#### 2. Run the Interactive Streamlit Web UI
+Build and start the web dashboard service:
+```bash
+docker compose up relic-ring-dashboard
+```
+Once the container starts, open your web browser and navigate to:
+**[http://localhost:8501](http://localhost:8501)** to interact with the dashboard.
+
+#### 3. Run the Interactive CLI Application
+If you want to run the terminal-based simulator instead:
+```bash
+docker compose run --rm relic-ring-protocol
 ```
 
 ---
 
-## 2. Create Conda Environment
+### Option 2: Running with Local Conda Environment
 
+If you prefer to run the application natively on your host machine:
+
+#### 1. Create the Conda environment
 ```bash
 conda env create -f environment.yml
 ```
 
----
-
-## 3. Activate Environment
-
+#### 2. Activate the environment
 ```bash
 conda activate relic-ring
 ```
 
----
-
-# ▶️ Running the Project
-
-## Option 1: CLI Interface
-
-Execute:
-
+#### 3. Run the CLI Application
 ```bash
 python main.py
 ```
 
-## Option 2: Web Dashboard
-
-Execute:
-
+#### 4. Run the Streamlit Dashboard Application
+Ensure you have `streamlit` and `plotly` installed:
 ```bash
-python app.py
+pip install streamlit plotly
+streamlit run app.py
 ```
 
-Then open your browser to `http://localhost:8050`
-
-## Option 3: Docker
-
-```bash
-docker-compose up
-```
 
 ---
 
-# 🖥️ Example Execution (CLI)
+## Configuration
+
+The universe configuration is stored in:
 
 ```text
-Available Planets
-
-1. Aegis
-2. Boreas
-3. Dawn
-4. Elysium
-5. Fenix
-6. Caelum
-
-Select Origin Planet: 2
-Select Destination Planet: 6
-
-Enter Message to Send: Hello Launch26
+config/universe-config.json
 ```
 
----
+All planetary properties and physical constants
+are loaded dynamically from this file.
 
-# 🔁 Routing Example
-
-```text
-Best Route:
-
-Boreas -> Dawn -> Caelum
-```
+No planetary values are hardcoded.
 
 ---
 
-# 📦 Packet Transmission Example
+## Core Simulation Components
 
-```text
-Boreas -> Dawn
+### Physical Propagation
 
-Encoded (Base 6):
-['321', '52']
+The protocol calculates latency using:
 
-Binary Stream:
-1100100001 01010010
-
-Decoded Message:
-Hello Launch26
-```
-
----
-
-# ⚠️ Chaos Test Example
-
-```text
-Original Route
-
-Boreas -> Dawn -> Caelum
-
-Node 'Dawn' has been disabled.
-
-Recomputing route...
-
-New Route
-
-Boreas -> Elysium -> Caelum
-```
-
----
-
-# 🧠 Algorithms Used
-
-## Dijkstra's Algorithm
-
-Used for:
-
-* Lowest-latency route computation
-* Dynamic rerouting
-
----
-
-## Tower Pair Optimization
-
-Determines:
-
-* Closest sender tower
-* Closest receiver tower
-
-for every interplanetary transmission.
-
----
-
-# 📊 Latency Model
-
-Total latency consists of:
-
-```text
-Total Latency =
-Source Internal Transit
-+ Interplanetary Void Travel
-+ Destination Internal Transit
-```
-
-### Internal Transit
-
-Includes:
-
-* Fiber traversal time
+* Internal crust fiber transit
 * Tower processing delays
-
-### Void Transit
-
-Includes:
-
 * Atmospheric refraction
-* Interplanetary distance
-* Speed of light constraints
+* Interplanetary void transmission
+
+### Routing
+
+* Enforces maximum wireless hop distance.
+* Computes the lowest-latency route.
+* Supports dynamic rerouting around failed nodes.
+
+### Data Translation
+
+Messages are translated between planetary codices during transmission.
+
+Example:
+
+```text
+ASCII → Next Hop Codex → Binary Stream
+```
 
 ---
 
-# 🎥 Demo Workflow
+## Demonstration Milestones
 
-1. Load universe.
-2. Visualize network.
-3. Select source and destination planets.
-4. Compute lowest-latency route.
-5. Simulate packet transmission.
-6. Display codex transformations.
-7. Perform chaos test.
-8. Demonstrate automatic rerouting.
-9. Deliver packet successfully after failure.
+The implementation demonstrates:
+
+* Universe initialization
+* Multi-hop packet transmission
+* Detailed latency breakdown
+* Dynamic rerouting under failures
 
 ---
 
-# 🛠️ Technologies Used
+## Team
 
-* Python 3.12
-* NetworkX
-* Matplotlib
-* Plotly
-* Pydantic
-* NumPy
-* Dash
-* Conda
-* Docker
+Launch26
 
----
+Syndicate Team 
 
-# 🏆 Launch26 Challenge Requirements Covered
-
-| Requirement              | Status |
-| ------------------------ | ------ |
-| Dynamic universe loading | ✅      |
-| Lowest latency routing   | ✅      |
-| Multi-hop communication  | ✅      |
-| Codex translation        | ✅      |
-| Packet tracing           | ✅      |
-| Hop logging              | ✅      |
-| Dynamic rerouting        | ✅      |
-| Chaos testing            | ✅      |
-| Visualization            | ✅      |
-| Web Dashboard            | ✅      |
-
----
-
-# 👥 Team
-
-**Team Name:** Syndicate
-
-Built for **Launch26 Hackathon - Phase 01** 🚀
+University of Kelaniya
