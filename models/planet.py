@@ -1,7 +1,7 @@
-# models/planet.py
-
 from pydantic import BaseModel, Field
+from typing import List
 
+from models.tower import Tower
 
 class Planet(BaseModel):
     id: str
@@ -17,3 +17,8 @@ class Planet(BaseModel):
     atmosphere_thickness_km: float = Field(ge=0)
 
     refraction_index: float = Field(gt=0)
+
+    towers: List[Tower] = []
+
+def get_tower(self, index: int):
+    return self.towers[index]    

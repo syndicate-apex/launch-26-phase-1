@@ -1,43 +1,35 @@
-# main.py
-
 from services.config_loader import ConfigLoader
+from services.tower_service import TowerService
 
 
 def main():
+
     print("\n===== Relic Ring Protocol =====\n")
 
     loader = ConfigLoader("config/universe-config.json")
 
     universe = loader.load()
 
-    metadata = universe.universe_metadata
-
-    print("Universe Metadata")
-    print("-------------------")
-
-    print(f"System Name : {metadata.system_name}")
-    print(f"Speed of Light : {metadata.speed_of_light_kms} km/s")
-    print(
-        f"Max Hop Distance : "
-        f"{metadata.max_void_hop_distance_km} km"
-    )
-
-    print("\nPlanets Loaded")
-    print("-------------------")
+    print("\nGenerating Towers...\n")
 
     for planet in universe.nodes:
 
+        TowerService.generate_towers(planet)
+
         print(
-            f"{planet.id} | "
-            f"Base-{planet.codex} | "
-            f"Towers: {planet.active_towers}"
+            f"{planet.id}: "
+            f"{len(planet.towers)} towers generated"
         )
 
-    print(
-        f"\nSuccessfully loaded "
-        f"{len(universe.nodes)} planets."
-    )
+        for tower in planet.towers:
 
+            print(
+                f"   T{tower.index} "
+                f"({tower.x:.2f}, {tower.y:.2f})"
+            )
+
+        print()
+        
 
 if __name__ == "__main__":
     main()
