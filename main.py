@@ -1,7 +1,7 @@
 from services.config_loader import ConfigLoader
 from services.tower_service import TowerService
 from services.graph_service import GraphService
-
+from visualization.universe_visualizer import UniverseVisualizer
 
 def main():
 
@@ -32,6 +32,7 @@ def main():
 
     print(f"Nodes : {graph.number_of_nodes()}")
     print(f"Edges : {graph.number_of_edges()}")
+    UniverseVisualizer.draw_universe(graph)
         
 @staticmethod
 def print_graph(graph):
