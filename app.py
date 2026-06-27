@@ -3,6 +3,7 @@ import streamlit as st
 from services.config_loader import ConfigLoader
 from services.tower_service import TowerService
 from services.graph_service import GraphService
+from dashboard.graph_plotly import PlotlyGraph
 
 
 def load_backend():
@@ -67,15 +68,26 @@ def main():
         )
 
     st.divider()
+    
+    # st.subheader("Loaded Planets")
 
-    st.subheader("Loaded Planets")
+    # for planet in universe.nodes:
 
-    for planet in universe.nodes:
+    #     st.write(
+    #         f"{planet.id}"
+    #     )
 
-        st.write(
-            f"🪐 {planet.id}"
-        )
+    
 
+    figure = PlotlyGraph.create(
+    graph,
+    universe
+)
+    
+    st.plotly_chart(
+		figure,
+		use_container_width=True
+	)
 
 if __name__ == "__main__":
     main()
