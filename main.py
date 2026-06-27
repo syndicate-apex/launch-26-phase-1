@@ -1,4 +1,5 @@
 from services.config_loader import ConfigLoader
+from services.routing_service import RoutingService
 from services.tower_service import TowerService
 from services.graph_service import GraphService
 from visualization.universe_visualizer import UniverseVisualizer
@@ -163,6 +164,34 @@ def main():
 
     print("\nHop Record")
     print(hop_record)
+
+
+    print("\n===== SHORTEST PATH ROUTING TEST =====")
+
+    origin = "Aegis"
+    destination = "Caelum"
+    
+    path, total_latency = (
+        RoutingService.find_lowest_latency_path(
+            graph,
+            origin,
+            destination
+        )
+    )
+    
+    print("\nBest Route:")
+    
+    print(" -> ".join(path))
+    
+    print(
+        f"\nTotal Route Latency: "
+        f"{total_latency:.6f} s"
+    )
+    
+    RoutingService.print_route_details(
+        graph,
+        path
+    )
 
 
 if __name__ == "__main__":
