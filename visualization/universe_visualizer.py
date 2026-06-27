@@ -1,5 +1,13 @@
 # visualization/universe_visualizer.py
 
+import os
+# pyrefly: ignore [missing-import]
+import matplotlib
+# If there is no graphical display available, use the non-interactive Agg backend
+if "DISPLAY" not in os.environ:
+    matplotlib.use("Agg")
+
+# pyrefly: ignore [missing-import]
 import matplotlib.pyplot as plt
 import networkx as nx
 
@@ -110,4 +118,19 @@ class UniverseVisualizer:
 
         plt.tight_layout()
 
-        plt.show()
+        # Handle showing or saving the plot depending on environment
+        if "DISPLAY" not in os.environ:
+            os.makedirs("output", exist_ok=True)
+            filename = f"output/{title.lower().replace(' ', '_').replace('-', '_')}.png"
+            plt.savefig(filename)
+            print(f"\n[Visualization] Headless mode detected. Saved universe visualization to '{filename}'")
+            plt.close()
+        else:
+            try:
+                plt.show()
+            except Exception as e:
+                os.makedirs("output", exist_ok=True)
+                filename = f"output/{title.lower().replace(' ', '_').replace('-', '_')}.png"
+                plt.savefig(filename)
+                print(f"\n[Visualization] Could not display plot GUI ({e}). Saved to '{filename}' instead.")
+                plt.close()

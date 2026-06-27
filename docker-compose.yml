@@ -1,0 +1,11 @@
+version: '3.8'
+
+services:
+  relic-ring-protocol:
+    build: .
+    container_name: relic-ring-protocol
+    image: relic-ring-protocol:latest
+    stdin_open: true  # Keep stdin open (equivalent to docker run -i)
+    tty: true         # Allocate a pseudo-TTY (equivalent to docker run -t)
+    volumes:
+      - ./output:/app/output
