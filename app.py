@@ -15,6 +15,10 @@ from dashboard.transmission_panel import (
     TransmissionPanel
 )
 
+from dashboard.statistics_panel import (
+    StatisticsPanel
+)
+
 def load_backend():
 
     loader = ConfigLoader(
@@ -155,6 +159,12 @@ def main():
                 path,
                 universe,
                 graph
+            )
+
+            StatisticsPanel.show(
+                graph,
+                path,
+                latency
             )
 
 if __name__ == "__main__":
