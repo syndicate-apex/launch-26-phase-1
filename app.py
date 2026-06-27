@@ -11,6 +11,10 @@ from dashboard.route_panel import RoutePanel
 
 from dashboard.packet_panel import PacketPanel
 
+from dashboard.transmission_panel import (
+    TransmissionPanel
+)
+
 def load_backend():
 
     loader = ConfigLoader(
@@ -142,6 +146,15 @@ def main():
                 message,
                 path,
                 latency
+            )
+
+            TransmissionPanel.show(
+                origin,
+                destination,
+                message,
+                path,
+                universe,
+                graph
             )
 
 if __name__ == "__main__":
